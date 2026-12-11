@@ -18,6 +18,39 @@
     transform: scale(1.05);
   }
 
+  #wake-prompt {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Creepster', cursive;
+    font-size: 42px;
+    color: #ff99aa;
+    text-align: center;
+    letter-spacing: 2px;
+    user-select: none;
+    pointer-events: none;
+    -webkit-text-stroke: 2px #0a0612;
+    paint-order: stroke fill;
+    text-shadow: 0 0 18px rgba(0, 0, 0, 0.95), 0 0 25px rgba(255, 100, 130, 0.45);
+    opacity: 0.85;
+    transition: opacity 1.5s ease;
+    animation: pulsePrompt 3s ease-in-out infinite;
+  }
+
+  #wake-prompt.hidden {
+    opacity: 0;
+  }
+
+  @keyframes pulsePrompt {
+    0%, 100% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+  }
+
   #greeting {
     position: fixed;
     top: 50%;
@@ -72,9 +105,15 @@
     font-size: 34px;
     line-height: 1.35;
   }
+
+  #chirp {
+    display: none;
+  }
 </style>
 
 <canvas id="visualizer"></canvas>
+
+<div id="wake-prompt">tap anywhere to wake</div>
 
 <div id="greeting">
   <div id="line1" class="line big">hi</div>
@@ -109,22 +148,20 @@
   <div id="line30" class="line big">take care of yourself, friend.</div>
 </div>
 
-<audio id="chirp" autoplay loop></audio>
+<video id="chirp" playsinline loop preload="auto"></video>
 
 <script>
-  const domain = "https://archive.org";
-  const folder = "/download/screen-recording-04-19-2025-12-46-49-1/";
-  const file = "ScreenRecording_04-19-2025%2012-46-49_1.mp4";
-  
+  const encodedUrl = "aHR0cHM6Ly9hcmNoaXZlLm9yZy9kb3dubG9hZC9zY3JlZW4tcmVjb3JkaW5nLTA0LTE5LTIwMjUtMTItNDYtNDktMS9TY3JlZW5SZWNvcmRpbmdfMDQtMTktMjAyNSUyMDEyLTQ2LTQ5XzEubXA0";
   const player = document.getElementById("chirp");
   const greeting = document.getElementById("greeting");
-  player.src = domain + folder + file;
+  const wakePrompt = document.getElementById("wake-prompt");
+  player.src = atob(encodedUrl);
 
   const nowDate = new Date();
-  const formattedDate = nowDate.toLocaleDateString("en-US", {
+  const formattedDate = nowDate.toLocaleDateString("en-IE", {
     weekday: "long",
-    month: "long",
     day: "numeric",
+    month: "long",
     year: "numeric"
   }).toLowerCase();
 
@@ -176,24 +213,23 @@
   ];
 
   let curR = 95, curG = 18, curB = 32, curSpread = 0.25, curSpeed = 0.016;
+  let hasAwakened = false;
 
-  player.addEventListener("timeupdate", () => {
-    const now = player.currentTime;
-    for (let i = 0; i < scriptLines.length; i++) {
-      const item = scriptLines[i];
-      const el = document.getElementById(item.id);
-      if (now >= item.start && now < item.end) {
-        el.classList.add("show");
-      } else {
-        el.classList.remove("show");
-      }
-    }
-  });
+  function markAwake() {
+    if (hasAwakened) return;
+    hasAwakened = true;
+    wakePrompt.classList.add("hidden");
+  }
 
-  player.play().catch(() => {
-    document.addEventListener("click", () => {
-      player.play();
-    }, { once: true });
+  function unlockAudio() {
+    player.play().then(markAwake).catch(() => {});
+  }
+
+  player.addEventListener("playing", markAwake);
+
+  player.play().then(markAwake).catch(() => {
+    document.addEventListener("click", unlockAudio, { once: true });
+    document.addEventListener("touchstart", unlockAudio, { once: true });
   });
 
   const canvas = document.getElementById("visualizer");
@@ -207,6 +243,17 @@
 
   function render() {
     const now = player.currentTime;
+
+    for (let i = 0; i < scriptLines.length; i++) {
+      const item = scriptLines[i];
+      const el = document.getElementById(item.id);
+      if (now >= item.start && now < item.end) {
+        el.classList.add("show");
+      } else {
+        el.classList.remove("show");
+      }
+    }
+
     let activeMood = moods[0];
     for (let i = 0; i < moods.length; i++) {
       if (now >= moods[i].start && now < moods[i].end) {
