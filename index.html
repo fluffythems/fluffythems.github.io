@@ -1,0 +1,16 @@
+<audio id="chirp" autoplay loop></audio>
+
+<script>
+  const domain = "https://archive.org";
+  const folder = "/download/screen-recording-04-19-2025-12-46-49-1/";
+  const file = "ScreenRecording_04-19-2025%2012-46-49_1.mp4";
+  
+  const player = document.getElementById("chirp");
+  player.src = domain + folder + file;
+
+  player.play().catch(() => {
+    document.addEventListener("click", () => {
+      player.play();
+    }, { once: true });
+  });
+</script>
