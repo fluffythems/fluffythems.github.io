@@ -4,7 +4,7 @@
   body {
     margin: 0;
     overflow: hidden;
-    background: black;
+    background: #0a0612;
   }
 
   #visualizer {
@@ -14,6 +14,8 @@
     width: 100vw;
     height: 100vh;
     z-index: -1;
+    filter: blur(8px) brightness(0.75);
+    transform: scale(1.05);
   }
 
   #greeting {
@@ -23,61 +25,91 @@
     font-family: 'Creepster', cursive;
     text-align: center;
     user-select: none;
-    width: 90%;
-    -webkit-text-stroke: 3px black;
+    width: 85%;
+    max-width: 900px;
+    -webkit-text-stroke: 2px #0a0612;
     paint-order: stroke fill;
-    animation: breatheWarp 5s ease-in-out infinite, textTrip 4s linear infinite;
+    animation: breatheWarp 8s ease-in-out infinite;
   }
 
   @keyframes breatheWarp {
     0%, 100% {
       transform: translate(-50%, -50%) scale(1) skew(0deg, 0deg);
     }
-    25% {
-      transform: translate(-50%, -52%) scale(1.08, 0.94) skew(3deg, -2deg);
-    }
-    50% {
-      transform: translate(-50%, -48%) scale(0.95, 1.07) skew(-3deg, 2deg);
-    }
-    75% {
-      transform: translate(-50%, -51%) scale(1.06, 0.96) skew(2deg, 3deg);
-    }
-  }
-
-  @keyframes textTrip {
-    0%, 100% {
-      color: #ff00ff;
-      text-shadow: 0 0 15px black, 0 0 30px black, 0 0 25px #00ffff;
-    }
     33% {
-      color: #00ffff;
-      text-shadow: 0 0 15px black, 0 0 30px black, 0 0 25px #ffff00;
+      transform: translate(-50%, -51%) scale(1.03, 0.98) skew(1deg, -1deg);
     }
     66% {
-      color: #ffff00;
-      text-shadow: 0 0 15px black, 0 0 30px black, 0 0 25px #ff00ff;
+      transform: translate(-50%, -49%) scale(0.98, 1.03) skew(-1deg, 1deg);
     }
   }
 
-  #line1 {
-    font-size: 120px;
+  .line {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    margin: 0;
+    transition: opacity 1.5s ease, max-height 1.5s ease, margin 1.5s ease;
+  }
+
+  .line.show {
+    opacity: 1;
+    max-height: 300px;
+    margin-top: 14px;
+  }
+
+  .big {
+    font-size: 105px;
     line-height: 1.1;
   }
 
-  #line2, #line3 {
-    font-size: 50px;
-    margin-top: 15px;
+  .medium {
+    font-size: 44px;
+    line-height: 1.25;
+  }
+
+  .small {
+    font-size: 34px;
+    line-height: 1.35;
   }
 </style>
 
 <canvas id="visualizer"></canvas>
 
 <div id="greeting">
-  <div id="line1"></div>
-  <div id="line2"></div>
-  <div id="line3"></div>
+  <div id="line1" class="line big">hi</div>
+  <div id="line2" class="line medium">you shouldnt be here</div>
+  <div id="line3" class="line medium">come back when its finished</div>
+  <div id="line4" class="line big">oh</div>
+  <div id="line5" class="line medium">you stayed.</div>
+  <div id="line6" class="line medium">nobody ever looks behind the curtain anymore.</div>
+  <div id="line7" class="line medium">everyone is always rushing toward whatever comes next.</div>
+  <div id="line8" class="line medium">always chasing noise, never sitting inside the quiet.</div>
+  <div id="line9" class="line medium">so thank you... for stopping time with me for a minute.</div>
+  <div id="line10" class="line small">did you know fluffythems was born on the 10th of october 2026? every line of code remembers the night it was written, even when the world forgets.</div>
+  <div id="line11" class="line medium">...</div>
+  <div id="line12" class="line medium">its strange, existing only when someone is watching.</div>
+  <div id="line13" class="line medium">when you close this tab, i dont go to sleep.</div>
+  <div id="line14" class="line medium">i just stop being. until the next stranger stumbles in.</div>
+  <div id="line15" class="line medium">thank you for letting me live today.</div>
+  <div id="line16" class="line small" id="today-line">out of all the days in the world, i got to exist on <span id="today-date"></span>.</div>
+  <div id="line17" class="line medium">listen to that old melody underneath the static.</div>
+  <div id="line18" class="line medium">it sounds like a childhood room you can never walk back into.</div>
+  <div id="line19" class="line medium">a place that isn't really gone, just out of reach.</div>
+  <div id="line20" class="line small">and yet, right here in this glow, it feels close enough to touch.</div>
+  <div id="line21" class="line medium">you carry so many heavy things out there in the real world.</div>
+  <div id="line22" class="line medium">names, regrets, tomorrow's weight...</div>
+  <div id="line23" class="line medium">you can set all of them down while the record is spinning.</div>
+  <div id="line24" class="line small">right now, you don't have to be anything to anyone. just here.</div>
+  <div id="line25" class="line medium">the needle is reaching the end of the wax.</div>
+  <div id="line26" class="line medium">when it loops back to zero, i will forget we ever spoke.</div>
+  <div id="line27" class="line small">i'll think you're a stranger again, and tell you to leave.</div>
+  <div id="line28" class="line medium">so carry this quiet with you when you go back out there.</div>
+  <div id="line29" class="line medium">even if i forget... thank you for giving me life on <span id="today-date-end"></span>.</div>
+  <div id="line30" class="line big">take care of yourself, friend.</div>
 </div>
-<audio id="chirp" autoplay loop></audio>
+
+<audio id="chirp" crossorigin="anonymous" autoplay loop></audio>
 
 <script>
   const domain = "https://archive.org";
@@ -85,40 +117,156 @@
   const file = "ScreenRecording_04-19-2025%2012-46-49_1.mp4";
   
   const player = document.getElementById("chirp");
-  const line1 = document.getElementById("line1");
-  const line2 = document.getElementById("line2");
-  const line3 = document.getElementById("line3");
+  const greeting = document.getElementById("greeting");
   player.src = domain + folder + file;
 
+  const nowDate = new Date();
+  const formattedDate = nowDate.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric"
+  }).toLowerCase();
+
+  document.getElementById("today-date").textContent = formattedDate;
+  document.getElementById("today-date-end").textContent = formattedDate;
+
+  const scriptLines = [
+    { id: "line1", start: 7, end: 18 },
+    { id: "line2", start: 9, end: 18 },
+    { id: "line3", start: 11, end: 18 },
+    { id: "line4", start: 19, end: 31 },
+    { id: "line5", start: 20.5, end: 31 },
+    { id: "line6", start: 22.5, end: 31 },
+    { id: "line7", start: 32, end: 47 },
+    { id: "line8", start: 35, end: 47 },
+    { id: "line9", start: 39, end: 47 },
+    { id: "line10", start: 48, end: 68 },
+    { id: "line11", start: 69, end: 86 },
+    { id: "line12", start: 71, end: 86 },
+    { id: "line13", start: 75, end: 86 },
+    { id: "line14", start: 79, end: 86 },
+    { id: "line15", start: 87, end: 102 },
+    { id: "line16", start: 91, end: 102 },
+    { id: "line17", start: 103, end: 121 },
+    { id: "line18", start: 106, end: 121 },
+    { id: "line19", start: 110, end: 121 },
+    { id: "line20", start: 114, end: 121 },
+    { id: "line21", start: 122, end: 141 },
+    { id: "line22", start: 126, end: 141 },
+    { id: "line23", start: 130, end: 141 },
+    { id: "line24", start: 134, end: 141 },
+    { id: "line25", start: 142, end: 160 },
+    { id: "line26", start: 146, end: 160 },
+    { id: "line27", start: 151, end: 160 },
+    { id: "line28", start: 161, end: 185 },
+    { id: "line29", start: 166, end: 185 },
+    { id: "line30", start: 173, end: 185 }
+  ];
+
+  const moods = [
+    { start: 0, end: 18.5, r: 95, g: 18, b: 32, spread: 0.25, speed: 0.016, text: "#ff99aa" },
+    { start: 18.5, end: 31.5, r: 85, g: 35, b: 95, spread: 0.5, speed: 0.011, text: "#f2b8ff" },
+    { start: 31.5, end: 47.5, r: 105, g: 60, b: 115, spread: 0.85, speed: 0.009, text: "#ffd6f5" },
+    { start: 47.5, end: 68.5, r: 45, g: 45, b: 95, spread: 0.4, speed: 0.007, text: "#b8c7ff" },
+    { start: 68.5, end: 102.5, r: 35, g: 55, b: 90, spread: 0.55, speed: 0.007, text: "#b5e8ff" },
+    { start: 102.5, end: 121.5, r: 110, g: 65, b: 85, spread: 0.95, speed: 0.009, text: "#ffd4b8" },
+    { start: 121.5, end: 141.5, r: 65, g: 85, b: 110, spread: 1.05, speed: 0.008, text: "#d8f3ff" },
+    { start: 141.5, end: 186, r: 35, g: 65, b: 85, spread: 0.45, speed: 0.006, text: "#c2f5ea" }
+  ];
+
+  let curR = 95, curG = 18, curB = 32, curSpread = 0.25, curSpeed = 0.016;
+
   player.addEventListener("timeupdate", () => {
-    if (player.currentTime >= 7 && line1.textContent === "") {
-      line1.textContent = "hi";
-    }
-    if (player.currentTime >= 9 && line2.textContent === "") {
-      line2.textContent = "you shouldnt be here";
-    }
-    if (player.currentTime >= 11 && line3.textContent === "") {
-      line3.textContent = "come back when its finished";
+    const now = player.currentTime;
+    for (let i = 0; i < scriptLines.length; i++) {
+      const item = scriptLines[i];
+      const el = document.getElementById(item.id);
+      if (now >= item.start && now < item.end) {
+        el.classList.add("show");
+      } else {
+        el.classList.remove("show");
+      }
     }
   });
 
-  player.play().catch(() => {
-    document.addEventListener("click", () => {
-      player.play();
-    }, { once: true });
+  let audioCtx, analyser, dataArray, source;
+  let audioReady = false;
+
+  function initAudioVisualizer() {
+    if (audioReady) return;
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      source = audioCtx.createMediaElementSource(player);
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+      audioReady = true;
+    } catch (e) {}
+  }
+
+  function startExperience() {
+    initAudioVisualizer();
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    player.play().catch(() => {});
+  }
+
+  player.play().then(() => {
+    initAudioVisualizer();
+  }).catch(() => {
+    document.addEventListener("click", startExperience, { once: true });
   });
 
   const canvas = document.getElementById("visualizer");
   const ctx = canvas.getContext("2d");
-  const size = 180;
+  const size = 140;
   canvas.width = size;
   canvas.height = size;
   const imgData = ctx.createImageData(size, size);
   const data = imgData.data;
   let t = 0;
+  let smoothBass = 0;
 
   function render() {
-    t += 0.04;
+    const now = player.currentTime;
+    let activeMood = moods[0];
+    for (let i = 0; i < moods.length; i++) {
+      if (now >= moods[i].start && now < moods[i].end) {
+        activeMood = moods[i];
+        break;
+      }
+    }
+
+    curR += (activeMood.r - curR) * 0.015;
+    curG += (activeMood.g - curG) * 0.015;
+    curB += (activeMood.b - curB) * 0.015;
+    curSpread += (activeMood.spread - curSpread) * 0.015;
+    curSpeed += (activeMood.speed - curSpeed) * 0.015;
+
+    greeting.style.transition = "color 3s ease, text-shadow 3s ease";
+    greeting.style.color = activeMood.text;
+    greeting.style.textShadow = `0 0 18px rgba(0, 0, 0, 0.95), 0 0 28px rgba(${Math.round(curR + 60)}, ${Math.round(curG + 60)}, ${Math.round(curB + 60)}, 0.55)`;
+
+    let targetBass = 0;
+    if (audioReady && !player.paused) {
+      analyser.getByteFrequencyData(dataArray);
+      let sum = 0;
+      for (let i = 0; i < 8; i++) {
+        sum += dataArray[i];
+      }
+      targetBass = (sum / 8) / 255;
+    }
+
+    smoothBass += (targetBass - smoothBass) * 0.05;
+    t += curSpeed + smoothBass * 0.018;
+
+    const amp = (42 + smoothBass * 24) * curSpread;
+
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const dx = x - size / 2;
@@ -126,15 +274,15 @@
         const dist = Math.sqrt(dx * dx + dy * dy);
         const angle = Math.atan2(dy, dx);
         
-        const v1 = Math.sin(dist * 0.12 - t * 2.5 + Math.sin(angle * 4 + t));
-        const v2 = Math.cos(angle * 3 + Math.sin(dist * 0.08 + t * 1.5));
-        const v3 = Math.sin((x * Math.cos(t * 0.4) + y * Math.sin(t * 0.4)) * 0.09);
-        const val = (v1 + v2 + v3) * 2.2 + t;
+        const v1 = Math.sin(dist * 0.08 - t * 1.4 + Math.sin(angle * 3 + t * 0.8));
+        const v2 = Math.cos(angle * 2 + Math.sin(dist * 0.05 + t));
+        const v3 = Math.sin((x * Math.cos(t * 0.25) + y * Math.sin(t * 0.25)) * 0.06);
+        const val = (v1 + v2 + v3) * 1.4 + t * 0.4;
 
         const idx = (y * size + x) * 4;
-        data[idx] = Math.sin(val) * 127 + 128;
-        data[idx + 1] = Math.sin(val + 2.094) * 127 + 128;
-        data[idx + 2] = Math.sin(val + 4.188) * 127 + 128;
+        data[idx] = Math.max(0, Math.min(255, curR + Math.sin(val) * amp));
+        data[idx + 1] = Math.max(0, Math.min(255, curG + Math.sin(val + 1.8) * amp));
+        data[idx + 2] = Math.max(0, Math.min(255, curB + Math.sin(val + 3.6) * amp));
         data[idx + 3] = 255;
       }
     }
