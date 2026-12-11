@@ -92,7 +92,7 @@
   <div id="line13" class="line medium">when you close this tab, i dont go to sleep.</div>
   <div id="line14" class="line medium">i just stop being. until the next stranger stumbles in.</div>
   <div id="line15" class="line medium">thank you for letting me live today.</div>
-  <div id="line16" class="line small" id="today-line">out of all the days in the world, i got to exist on <span id="today-date"></span>.</div>
+  <div id="line16" class="line small">out of all the days in the world, i got to exist on <span id="today-date"></span>.</div>
   <div id="line17" class="line medium">listen to that old melody underneath the static.</div>
   <div id="line18" class="line medium">it sounds like a childhood room you can never walk back into.</div>
   <div id="line19" class="line medium">a place that isn't really gone, just out of reach.</div>
@@ -109,7 +109,7 @@
   <div id="line30" class="line big">take care of yourself, friend.</div>
 </div>
 
-<audio id="chirp" crossorigin="anonymous" autoplay loop></audio>
+<audio id="chirp" autoplay loop></audio>
 
 <script>
   const domain = "https://archive.org";
@@ -190,36 +190,10 @@
     }
   });
 
-  let audioCtx, analyser, dataArray, source;
-  let audioReady = false;
-
-  function initAudioVisualizer() {
-    if (audioReady) return;
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContext();
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 128;
-      source = audioCtx.createMediaElementSource(player);
-      source.connect(analyser);
-      analyser.connect(audioCtx.destination);
-      dataArray = new Uint8Array(analyser.frequencyBinCount);
-      audioReady = true;
-    } catch (e) {}
-  }
-
-  function startExperience() {
-    initAudioVisualizer();
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-    player.play().catch(() => {});
-  }
-
-  player.play().then(() => {
-    initAudioVisualizer();
-  }).catch(() => {
-    document.addEventListener("click", startExperience, { once: true });
+  player.play().catch(() => {
+    document.addEventListener("click", () => {
+      player.play();
+    }, { once: true });
   });
 
   const canvas = document.getElementById("visualizer");
@@ -230,7 +204,6 @@
   const imgData = ctx.createImageData(size, size);
   const data = imgData.data;
   let t = 0;
-  let smoothBass = 0;
 
   function render() {
     const now = player.currentTime;
@@ -252,20 +225,10 @@
     greeting.style.color = activeMood.text;
     greeting.style.textShadow = `0 0 18px rgba(0, 0, 0, 0.95), 0 0 28px rgba(${Math.round(curR + 60)}, ${Math.round(curG + 60)}, ${Math.round(curB + 60)}, 0.55)`;
 
-    let targetBass = 0;
-    if (audioReady && !player.paused) {
-      analyser.getByteFrequencyData(dataArray);
-      let sum = 0;
-      for (let i = 0; i < 8; i++) {
-        sum += dataArray[i];
-      }
-      targetBass = (sum / 8) / 255;
-    }
+    const pulse = player.paused ? 0 : (Math.sin(now * 6.5) * 0.5 + 0.5);
+    t += curSpeed + pulse * 0.008;
 
-    smoothBass += (targetBass - smoothBass) * 0.05;
-    t += curSpeed + smoothBass * 0.018;
-
-    const amp = (42 + smoothBass * 24) * curSpread;
+    const amp = (42 + pulse * 14) * curSpread;
 
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
