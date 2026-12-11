@@ -20,13 +20,43 @@
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%);
     font-family: 'Creepster', cursive;
-    color: darkred;
-    text-shadow: 0 0 15px black, 0 0 30px black;
     text-align: center;
     user-select: none;
     width: 90%;
+    -webkit-text-stroke: 3px black;
+    paint-order: stroke fill;
+    animation: breatheWarp 5s ease-in-out infinite, textTrip 4s linear infinite;
+  }
+
+  @keyframes breatheWarp {
+    0%, 100% {
+      transform: translate(-50%, -50%) scale(1) skew(0deg, 0deg);
+    }
+    25% {
+      transform: translate(-50%, -52%) scale(1.08, 0.94) skew(3deg, -2deg);
+    }
+    50% {
+      transform: translate(-50%, -48%) scale(0.95, 1.07) skew(-3deg, 2deg);
+    }
+    75% {
+      transform: translate(-50%, -51%) scale(1.06, 0.96) skew(2deg, 3deg);
+    }
+  }
+
+  @keyframes textTrip {
+    0%, 100% {
+      color: #ff00ff;
+      text-shadow: 0 0 15px black, 0 0 30px black, 0 0 25px #00ffff;
+    }
+    33% {
+      color: #00ffff;
+      text-shadow: 0 0 15px black, 0 0 30px black, 0 0 25px #ffff00;
+    }
+    66% {
+      color: #ffff00;
+      text-shadow: 0 0 15px black, 0 0 30px black, 0 0 25px #ff00ff;
+    }
   }
 
   #line1 {
